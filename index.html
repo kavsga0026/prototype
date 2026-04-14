@@ -1,0 +1,822 @@
+Neighbourbite prototype 4screens · HTML
+Copy
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeighbourBite — Lo-Fi Prototype (4 Screens)</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F0EBE3;
+    --ink: #1B1B1B;
+    --card: #FFFFFF;
+    --wire: #C4BDB2;
+    --red: #D94F4F;
+    --red-bg: #FDF0F0;
+    --blue: #2D6FE4;
+    --blue-bg: #EBF2FE;
+    --green: #1E8C4E;
+    --green-bg: #E4F5EC;
+    --amber: #D48C1F;
+    --amber-bg: #FFF6E5;
+    --purple: #7342CC;
+    --purple-bg: #F1EAFE;
+    --radius: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+ 
+  /* ── STICKY HEADER ── */
+  header {
+    position: sticky; top:0; z-index: 100;
+    background: var(--ink);
+    color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  header .logo { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+  header .info { font-size: 11px; opacity: .55; }
+ 
+  /* ── TAB BAR ── */
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border-bottom: 2px solid var(--wire);
+    position: sticky; top: 47px; z-index: 99;
+  }
+  .tabs button {
+    flex: 1;
+    padding: 14px 6px 12px;
+    border: none;
+    background: transparent;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #aaa;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .tabs button::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 10%; right: 10%;
+    height: 3px;
+    background: transparent;
+    border-radius: 3px 3px 0 0;
+    transition: all .2s;
+  }
+  .tabs button.active { color: var(--ink); font-weight: 700; }
+  .tabs button.active::after { background: var(--red); }
+  .tabs button:hover { color: var(--ink); background: #fafafa; }
+  .tab-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-bottom: 2px;
+  }
+ 
+  /* ── PAGE CONTAINERS ── */
+  .page { display: none; animation: slideIn .35s ease; }
+  .page.active { display: block; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+ 
+  .page-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+    display: flex;
+    gap: 36px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+ 
+  /* ── PHONE MOCKUP ── */
+  .phone {
+    width: 360px;
+    height: 720px;
+    background: #fff;
+    border-radius: 40px;
+    border: 3px solid var(--ink);
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 10px 12px 0 rgba(0,0,0,.06);
+  }
+  .notch {
+    position: absolute; top:0; left: 50%; transform: translateX(-50%);
+    width: 130px; height: 26px;
+    background: var(--ink);
+    border-radius: 0 0 16px 16px;
+    z-index: 5;
+  }
+  .status-bar {
+    height: 44px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 22px 4px;
+    font-size: 12px; font-weight: 800;
+    position: relative; z-index: 3;
+  }
+  .phone-body {
+    height: calc(100% - 44px - 52px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .phone-body::-webkit-scrollbar { display: none; }
+  .bottom-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 52px;
+    background: #fff;
+    border-top: 1.5px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    font-size: 9px; font-weight: 700;
+    color: #ccc;
+  }
+  .bottom-bar .b-item { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .bottom-bar .b-item.on { color: var(--ink); }
+  .bottom-bar .b-icon { font-size: 17px; }
+ 
+  /* ── ANNOTATION PANEL ── */
+  .notes {
+    flex: 1;
+    min-width: 280px;
+    max-width: 440px;
+  }
+  .note-box {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 5px 5px 0 rgba(0,0,0,.05);
+    position: relative;
+  }
+  .note-box::before {
+    content: '';
+    position: absolute;
+    left: -22px; top: 24px;
+    width: 16px; height: 2.5px;
+    background: var(--red);
+    border-radius: 2px;
+  }
+  .a-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .a-tag.red { background: var(--red-bg); color: var(--red); }
+  .a-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .note-box h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .note-box p { font-size: 13px; line-height: 1.65; color: #555; }
+  .note-box p strong { color: var(--ink); }
+  .note-box .hand {
+    font-family: 'Caveat', cursive;
+    font-size: 16px; color: var(--blue);
+    margin-top: 10px; line-height: 1.4;
+  }
+  .note-box .callout {
+    margin-top: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .callout.green { background: var(--green-bg); color: var(--green); }
+ 
+  /* ── PHONE INNER ELEMENTS ── */
+  .p-title { padding: 10px 18px 4px; }
+  .p-title h2 { font-size: 18px; font-weight: 800; }
+  .p-title p { font-size: 11px; color: #999; margin-top: 1px; }
+ 
+  .food-card {
+    margin: 7px 14px;
+    background: #FAFAF8;
+    border: 1.5px solid #E8E4DC;
+    border-radius: 11px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all .12s;
+  }
+  .food-card:hover { border-color: var(--blue); box-shadow: 0 3px 10px rgba(0,0,0,.06); transform: translateY(-1px); }
+  .fc-row { display: flex; gap: 10px; align-items: flex-start; }
+  .fc-icon {
+    width: 54px; height: 54px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .fc-info { flex: 1; }
+  .fc-info h4 { font-size: 13px; font-weight: 700; }
+  .fc-info .fc-sub { font-size: 10.5px; color: #999; margin: 1px 0 4px; }
+  .fc-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .fc-tags span { font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+  .t-exp { background: var(--amber-bg); color: var(--amber); }
+  .t-veg { background: var(--green-bg); color: var(--green); }
+  .t-dist { background: var(--blue-bg); color: var(--blue); }
+  .fc-profile {
+    display: flex; align-items: center; gap: 7px;
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px solid #f0f0f0;
+  }
+  .av {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .fc-profile .fn { font-size: 11px; font-weight: 700; }
+  .fc-profile .fs { font-size: 10px; color: var(--amber); }
+  .vb {
+    margin-left: auto;
+    font-size: 8px; font-weight: 800;
+    padding: 2px 5px; border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    background: var(--green-bg); color: var(--green);
+  }
+ 
+  .btn-dark {
+    display: block;
+    margin: 10px 14px;
+    padding: 12px;
+    background: var(--ink);
+    color: #fff;
+    border: none; border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-dark:hover { background: #333; }
+  .btn-light {
+    display: block;
+    margin: 6px 14px;
+    padding: 11px;
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+ 
+  .nudge {
+    margin: 8px 14px;
+    padding: 12px;
+    border-radius: 11px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .nudge .n-icon { font-size: 24px; }
+  .nudge .n-text { font-size: 11.5px; line-height: 1.5; }
+  .nudge .n-text strong { color: var(--ink); }
+ 
+  .input-row { margin: 8px 14px; }
+  .input-row label {
+    display: block;
+    font-size: 10px; font-weight: 700; color: #999;
+    text-transform: uppercase; letter-spacing: .4px;
+    margin-bottom: 4px;
+  }
+  .input-row input, .input-row select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #E0DBD2;
+    border-radius: 7px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    background: #FAFAF8;
+    outline: none;
+  }
+ 
+  .scan-box {
+    margin: 10px 14px;
+    height: 120px;
+    border: 2px dashed var(--blue);
+    border-radius: 12px;
+    background: var(--blue-bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer;
+  }
+  .scan-box .s-icon { font-size: 30px; }
+  .scan-box p { font-size: 11px; color: var(--blue); font-weight: 700; }
+  .scan-box span { font-size: 9px; color: #999; }
+ 
+  .pantry-item {
+    display: flex; align-items: center; gap: 8px;
+    margin: 4px 14px;
+    padding: 9px 10px;
+    background: #FAFAF8;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .pi-check {
+    width: 18px; height: 18px;
+    border-radius: 4px; border: 2px solid var(--wire);
+    flex-shrink: 0;
+  }
+  .pi-name { font-size: 12px; font-weight: 600; }
+  .pi-exp { font-size: 10px; font-weight: 700; margin-left: auto; }
+ 
+  .section-lbl {
+    padding: 12px 18px 4px;
+    font-size: 11px; font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--ink);
+  }
+ 
+  .trust-card {
+    margin: 8px 14px;
+    background: #FAFAF8;
+    border: 1.5px solid #E8E4DC;
+    border-radius: 11px;
+    padding: 14px;
+  }
+  .tc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .tc-av {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800;
+  }
+  .tc-name { font-size: 14px; font-weight: 800; }
+  .tc-sub { font-size: 10px; color: #999; }
+  .tc-meter { height: 7px; background: #eee; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+  .tc-fill { height: 100%; border-radius: 4px; }
+  .tc-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .tc-badges span {
+    font-size: 9px; padding: 3px 7px;
+    border-radius: 4px; font-weight: 700;
+  }
+ 
+  .review { margin: 5px 14px; padding: 10px; background: #fff; border: 1px solid #eee; border-radius: 7px; }
+  .review .r-who { font-size: 11px; font-weight: 700; }
+  .review .r-text { font-size: 11px; color: #666; margin-top: 3px; line-height: 1.5; }
+  .review .r-date { font-size: 9px; color: #ccc; margin-top: 3px; }
+ 
+  .chk-option {
+    display: flex; align-items: center; gap: 7px;
+    margin: 4px 14px;
+    padding: 9px 10px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 7px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .chk-option input { accent-color: var(--blue); }
+ 
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 4px 14px;
+    padding: 9px 10px;
+    background: #FAFAF8;
+    border-radius: 7px;
+  }
+  .toggle-row span { font-size: 12px; font-weight: 600; }
+  .tgl {
+    width: 36px; height: 20px;
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+  }
+  .tgl::after {
+    content: '';
+    width: 16px; height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+  .tgl.on { background: var(--green); }
+  .tgl.on::after { right: 2px; }
+  .tgl.off { background: var(--wire); }
+  .tgl.off::after { left: 2px; }
+ 
+  /* ── RESPONSIVE ── */
+  @media (max-width: 820px) {
+    .page-inner { flex-direction: column; align-items: center; }
+    .notes { max-width: 100%; }
+    .note-box::before { display: none; }
+  }
+</style>
+</head>
+<body>
+ 
+<header>
+  <span class="logo">NeighbourBite · Lo-Fi Prototype</span>
+  <span class="info">4 Screens · 4 Assumptions · Click tabs to navigate ↓</span>
+</header>
+ 
+<div class="tabs">
+  <button class="active" onclick="go(0)">
+    <div class="tab-badge" style="background:var(--red-bg);color:var(--red);">A1</div><br>
+    Feed
+  </button>
+  <button onclick="go(1)">
+    <div class="tab-badge" style="background:var(--amber-bg);color:var(--amber);">A2</div><br>
+    Pantry
+  </button>
+  <button onclick="go(2)">
+    <div class="tab-badge" style="background:var(--purple-bg);color:var(--purple);">A3</div><br>
+    Trust
+  </button>
+  <button onclick="go(3)">
+    <div class="tab-badge" style="background:var(--blue-bg);color:var(--blue);">A4</div><br>
+    Onboarding
+  </button>
+</div>
+ 
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCREEN 1 — COMMUNITY FEED  (Tests A1)      -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page active" id="p0">
+<div class="page-inner">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+    <div class="phone-body">
+      <div class="p-title">
+        <h2>🍽 Near You</h2>
+        <p>Surplus food in your building & street</p>
+      </div>
+ 
+      <div class="nudge" style="background:linear-gradient(135deg,#FFF8E6,#FFF0CC);border:1.5px solid #F0D68A;">
+        <span class="n-icon">👋</span>
+        <div class="n-text"><strong>3 neighbours</strong> shared food this week in your building. You can too!</div>
+      </div>
+ 
+      <!-- Card 1 -->
+      <div class="food-card" onclick="go(2)">
+        <div class="fc-row">
+          <div class="fc-icon" style="background:linear-gradient(135deg,#E8F0E8,#D4E4D4);">🍚</div>
+          <div class="fc-info">
+            <h4>Basmati Rice — 2 kg</h4>
+            <div class="fc-sub">Flat 4B · 20 min ago</div>
+            <div class="fc-tags">
+              <span class="t-exp">Exp: 3 days</span>
+              <span class="t-veg">Veg</span>
+              <span class="t-dist">Same Floor</span>
+            </div>
+          </div>
+        </div>
+        <div class="fc-profile">
+          <div class="av" style="background:var(--blue-bg);color:var(--blue);">AP</div>
+          <div><div class="fn">Ananya P.</div><div class="fs">★★★★★ · 12 shares</div></div>
+          <span class="vb">✓ Verified</span>
+        </div>
+      </div>
+ 
+      <!-- Card 2 -->
+      <div class="food-card" onclick="go(2)">
+        <div class="fc-row">
+          <div class="fc-icon" style="background:linear-gradient(135deg,#FFF0DB,#FFE0B2);">🥦</div>
+          <div class="fc-info">
+            <h4>Mixed Vegetables</h4>
+            <div class="fc-sub">Flat 2A · 1 hr ago</div>
+            <div class="fc-tags">
+              <span class="t-exp">Exp: Today!</span>
+              <span class="t-veg">Veg</span>
+              <span class="t-dist">2nd Floor</span>
+            </div>
+          </div>
+        </div>
+        <div class="fc-profile">
+          <div class="av" style="background:var(--green-bg);color:var(--green);">RK</div>
+          <div><div class="fn">Rahul K.</div><div class="fs">★★★★☆ · 5 shares</div></div>
+          <span class="vb">✓ Verified</span>
+        </div>
+      </div>
+ 
+      <!-- Card 3 -->
+      <div class="food-card">
+        <div class="fc-row">
+          <div class="fc-icon" style="background:linear-gradient(135deg,#F3E8FF,#E4D0FF);">🍪</div>
+          <div class="fc-info">
+            <h4>Homemade Cookies (12 pcs)</h4>
+            <div class="fc-sub">Flat 6C · 3 hrs ago</div>
+            <div class="fc-tags">
+              <span class="t-exp">Fresh today</span>
+              <span class="t-dist">6th Floor</span>
+            </div>
+          </div>
+        </div>
+        <div class="fc-profile">
+          <div class="av" style="background:var(--amber-bg);color:var(--amber);">SM</div>
+          <div><div class="fn">Sunita M.</div><div class="fs">★★★★★ · 28 shares</div></div>
+          <span class="vb">✓ Verified</span>
+        </div>
+      </div>
+ 
+      <div style="height:20px"></div>
+    </div>
+    <div class="bottom-bar">
+      <div class="b-item on"><span class="b-icon">🏠</span>Feed</div>
+      <div class="b-item"><span class="b-icon">➕</span>Share</div>
+      <div class="b-item" onclick="go(1)"><span class="b-icon">📦</span>Pantry</div>
+      <div class="b-item"><span class="b-icon">💬</span>Chat</div>
+      <div class="b-item"><span class="b-icon">👤</span>Profile</div>
+    </div>
+  </div>
+ 
+  <div class="notes">
+    <div class="note-box">
+      <div class="a-tag red"><span class="dot"></span> A1 — TEST URGENTLY</div>
+      <h3>Assumption Being Tested</h3>
+      <p><strong>"Residents are willing to share surplus food with neighbours they may not know personally."</strong></p>
+    </div>
+    <div class="note-box">
+      <h3>Annotation — What This Screen Does</h3>
+      <p>This feed shows <strong>real food from real neighbours</strong> (names, flat numbers, ratings). It tests whether users will engage with food shared by people they <em>don't personally know</em>.</p>
+      <p style="margin-top:8px;"><strong>Social proof nudge</strong> at the top ("3 neighbours shared this week") tests if seeing <em>others already doing it</em> reduces hesitation.</p>
+      <p style="margin-top:8px;"><strong>Sharer profiles</strong> on every card (Ananya P., Flat 4B, 12 shares) test if visible identity + history makes strangers feel approachable.</p>
+      <div class="hand">→ If users tap food cards to explore — willingness exists. If they scroll past everything — sharing with strangers feels uncomfortable.</div>
+      <div class="callout green">📊 Metrics: Card tap-through rate · Time on feed · Nudge banner clicks</div>
+    </div>
+  </div>
+</div>
+</div>
+ 
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCREEN 2 — SMART PANTRY  (Tests A2)         -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" id="p1">
+<div class="page-inner">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:42</span><span>📶 🔋</span></div>
+    <div class="phone-body">
+      <div class="p-title">
+        <h2>📦 My Pantry</h2>
+        <p>Track groceries · Expiry alerts · Share in 2 taps</p>
+      </div>
+ 
+      <div class="scan-box">
+        <span class="s-icon">📄</span>
+        <p>Scan Receipt to Auto-Add</p>
+        <span>AI reads your grocery bill — no typing needed</span>
+      </div>
+ 
+      <div class="section-lbl">⚡ Expiring Soon</div>
+      <div class="pantry-item">
+        <div class="pi-check" style="background:var(--green);border-color:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;">✓</div>
+        <span class="pi-name">🥛 Milk — 500ml</span>
+        <span class="pi-exp" style="color:var(--red);">Tomorrow!</span>
+      </div>
+      <div class="pantry-item">
+        <div class="pi-check"></div>
+        <span class="pi-name">🍅 Tomatoes — 6 pcs</span>
+        <span class="pi-exp" style="color:var(--amber);">2 days</span>
+      </div>
+      <div class="pantry-item">
+        <div class="pi-check"></div>
+        <span class="pi-name">🫘 Paneer — 200g</span>
+        <span class="pi-exp" style="color:var(--amber);">3 days</span>
+      </div>
+ 
+      <div class="section-lbl">✅ Still Fresh</div>
+      <div class="pantry-item">
+        <div class="pi-check"></div>
+        <span class="pi-name">🍚 Rice — 5 kg</span>
+        <span class="pi-exp" style="color:var(--green);">2 months</span>
+      </div>
+      <div class="pantry-item">
+        <div class="pi-check"></div>
+        <span class="pi-name">🫒 Cooking Oil — 1L</span>
+        <span class="pi-exp" style="color:var(--green);">6 weeks</span>
+      </div>
+ 
+      <!-- Smart nudge -->
+      <div class="nudge" style="background:linear-gradient(135deg,#FDEAEA,#FFF0F0);border:1.5px solid #F5A3A3;">
+        <span class="n-icon">⏰</span>
+        <div class="n-text"><strong>Milk expires tomorrow!</strong> Can't use it?
+          <span style="display:inline-block;margin-top:4px;background:var(--ink);color:#fff;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;">Share Now →</span>
+        </div>
+      </div>
+ 
+      <button class="btn-light">+ Add Item Manually</button>
+      <div style="height:20px"></div>
+    </div>
+    <div class="bottom-bar">
+      <div class="b-item" onclick="go(0)"><span class="b-icon">🏠</span>Feed</div>
+      <div class="b-item"><span class="b-icon">➕</span>Share</div>
+      <div class="b-item on"><span class="b-icon">📦</span>Pantry</div>
+      <div class="b-item"><span class="b-icon">💬</span>Chat</div>
+      <div class="b-item"><span class="b-icon">👤</span>Profile</div>
+    </div>
+  </div>
+ 
+  <div class="notes">
+    <div class="note-box">
+      <div class="a-tag red"><span class="dot"></span> A2 — TEST URGENTLY</div>
+      <h3>Assumption Being Tested</h3>
+      <p><strong>"Users will consistently log grocery items and update expiry dates in the app as a daily habit."</strong></p>
+    </div>
+    <div class="note-box">
+      <h3>Annotation — What This Screen Does</h3>
+      <p>This screen tests whether users will <strong>actually log groceries regularly</strong> by offering three friction-reduction strategies:</p>
+      <p style="margin-top:8px;"><strong>1. Receipt Scanner (top)</strong> — eliminates manual typing entirely. If scanner usage is high but manual-add is low, the habit depends on <em>automation, not motivation</em>.</p>
+      <p style="margin-top:6px;"><strong>2. Expiry-based sorting</strong> — items auto-sort by urgency. Even an incomplete list feels useful, encouraging return visits.</p>
+      <p style="margin-top:6px;"><strong>3. Smart Nudge</strong> ("Milk expires tomorrow! Share Now") — turns passive tracking into an active prompt. Bridges A2→A1.</p>
+      <div class="hand">→ Key question: Will users come back to this screen daily? If receipt scan is the only input used — the habit needs automation. If nobody returns — logging fails as a habit entirely.</div>
+      <div class="callout green">📊 Metrics: Scanner vs. manual-add ratio · 7-day return rate · Nudge→Share conversion</div>
+    </div>
+  </div>
+</div>
+</div>
+ 
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCREEN 3 — TRUST PROFILE  (Tests A3)        -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" id="p2">
+<div class="page-inner">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:43</span><span>📶 🔋</span></div>
+    <div class="phone-body">
+      <div style="padding:10px 18px 4px;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:18px;cursor:pointer;" onclick="go(0)">←</span>
+        <h2 style="font-size:17px;font-weight:800;">Sharer Profile</h2>
+      </div>
+ 
+      <div class="trust-card">
+        <div class="tc-head">
+          <div class="tc-av" style="background:var(--blue-bg);color:var(--blue);">AP</div>
+          <div>
+            <div class="tc-name">Ananya Patel</div>
+            <div class="tc-sub">Flat 4B · Member since Jan 2026</div>
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:#666;">Trust Score</div>
+        <div class="tc-meter"><div class="tc-fill" style="width:92%;background:linear-gradient(90deg,var(--green),#4ADE80);"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#aaa;">
+          <span>92 / 100</span>
+          <span>Based on 12 shares</span>
+        </div>
+        <div class="tc-badges">
+          <span style="background:var(--purple-bg);color:var(--purple);">🧼 Hygiene Pledge</span>
+          <span style="background:var(--purple-bg);color:var(--purple);">📸 Adds Photos</span>
+          <span style="background:var(--green-bg);color:var(--green);">✓ ID Verified</span>
+        </div>
+      </div>
+ 
+      <div class="section-lbl">🧼 Hygiene & Safety</div>
+      <div class="toggle-row"><span style="font-size:11px;">✅ Food Safety Quiz</span><span style="font-size:9px;color:var(--green);font-weight:700;">Passed</span></div>
+      <div class="toggle-row"><span style="font-size:11px;">📋 Allergen Declarations</span><span style="font-size:9px;color:var(--blue);font-weight:700;">View</span></div>
+      <div class="toggle-row"><span style="font-size:11px;">🏠 Kitchen Photo</span><span style="font-size:9px;color:var(--green);font-weight:700;">Shared</span></div>
+ 
+      <div class="section-lbl">⭐ Reviews from Neighbours</div>
+      <div class="review">
+        <div class="r-who">Meera S. (Flat 2C) — ★★★★★</div>
+        <div class="r-text">Rice was well packed, clean container, within expiry. Would claim again!</div>
+        <div class="r-date">2 days ago</div>
+      </div>
+      <div class="review">
+        <div class="r-who">Dev R. (Flat 5A) — ★★★★☆</div>
+        <div class="r-text">Cookies were delicious and neatly packed with ingredients list. Thoughtful.</div>
+        <div class="r-date">1 week ago</div>
+      </div>
+ 
+      <button class="btn-dark" onclick="alert('✅ Request sent to Ananya! You will be notified when confirmed.')">📥 Request This Item</button>
+      <p style="text-align:center;font-size:10px;color:#bbb;padding-bottom:14px;">After pickup you'll rate hygiene & quality</p>
+    </div>
+    <div class="bottom-bar">
+      <div class="b-item" onclick="go(0)"><span class="b-icon">🏠</span>Feed</div>
+      <div class="b-item"><span class="b-icon">➕</span>Share</div>
+      <div class="b-item" onclick="go(1)"><span class="b-icon">📦</span>Pantry</div>
+      <div class="b-item"><span class="b-icon">💬</span>Chat</div>
+      <div class="b-item"><span class="b-icon">👤</span>Profile</div>
+    </div>
+  </div>
+ 
+  <div class="notes">
+    <div class="note-box">
+      <div class="a-tag red"><span class="dot"></span> A3 — TEST URGENTLY</div>
+      <h3>Assumption Being Tested</h3>
+      <p><strong>"Residents will trust the hygiene and quality of food shared by neighbours through the platform."</strong></p>
+    </div>
+    <div class="note-box">
+      <h3>Annotation — What This Screen Does</h3>
+      <p>This screen tests whether <strong>structured trust signals</strong> can overcome food hygiene concerns. Multiple trust layers are tested:</p>
+      <p style="margin-top:8px;"><strong>Trust Score (92/100)</strong> — quantified reputation. Do users understand it? Do they rely on it before requesting food?</p>
+      <p style="margin-top:6px;"><strong>Hygiene badges</strong> (Pledge, Quiz, Kitchen Photo) — earned certifications. Tests whether badges create meaningful confidence.</p>
+      <p style="margin-top:6px;"><strong>Peer reviews</strong> from named neighbours — tests if specific social proof ("clean container", "neatly packed") builds trust more than badges.</p>
+      <p style="margin-top:6px;"><strong>"Request This Item" button</strong> — the final conversion point. If users view this profile but <em>don't request</em>, the trust gap remains despite all signals.</p>
+      <div class="hand">→ If users read reviews then tap "Request" — trust system works. If they view but don't act — trust gap needs a different solution.</div>
+      <div class="callout green">📊 Metrics: Profile-view → Request conversion · Time on reviews · Badge tap rate</div>
+    </div>
+  </div>
+</div>
+</div>
+ 
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCREEN 4 — ONBOARDING SURVEY  (Tests A4)    -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" id="p3">
+<div class="page-inner">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:40</span><span>📶 🔋</span></div>
+    <div class="phone-body">
+      <div style="padding:36px 20px 14px;text-align:center;">
+        <div style="font-size:44px;margin-bottom:8px;">🤝</div>
+        <h2 style="font-size:20px;font-weight:800;">Welcome to NeighbourBite</h2>
+        <p style="font-size:12px;color:#888;line-height:1.6;margin-top:4px;">Share surplus food · Reduce waste · Build community</p>
+      </div>
+ 
+      <div style="margin:0 14px;padding:16px;background:var(--blue-bg);border-radius:12px;border:1.5px solid #B8D4F8;">
+        <div style="font-size:13px;font-weight:800;text-align:center;margin-bottom:8px;">Quick question before we start:</div>
+        <div style="font-size:12px;text-align:center;color:#555;margin-bottom:12px;">Have you ever had extra food at home that went to waste because you couldn't find someone to give it to?</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-dark" style="flex:1;margin:0;background:var(--green);font-size:12px;" onclick="go(0)">Yes, often!</button>
+          <button class="btn-light" style="flex:1;margin:0;font-size:12px;" onclick="go(0)">Sometimes</button>
+        </div>
+        <button class="btn-light" style="margin:6px 0 0;color:#aaa;border-color:#ddd;font-size:12px;" onclick="go(0)">No, not really</button>
+      </div>
+ 
+      <div style="margin:14px 14px 0;padding:14px;background:#FAFAF8;border:1.5px solid #E8E4DC;border-radius:12px;">
+        <div style="font-size:12px;font-weight:800;text-align:center;margin-bottom:10px;">What's stopped you from sharing food before?</div>
+        <div style="font-size:10px;text-align:center;color:#999;margin-bottom:8px;">Select all that apply</div>
+ 
+        <label class="chk-option" style="margin:4px 0;"><input type="checkbox"> 🔍 No way to find someone who needs it</label>
+        <label class="chk-option" style="margin:4px 0;"><input type="checkbox"> 😬 Feel awkward approaching neighbours</label>
+        <label class="chk-option" style="margin:4px 0;"><input type="checkbox"> 🧼 Worried about hygiene / trust issues</label>
+        <label class="chk-option" style="margin:4px 0;"><input type="checkbox"> 🙅 Cultural norms make it uncomfortable</label>
+        <label class="chk-option" style="margin:4px 0;"><input type="checkbox"> 😩 Too much effort / not worth the hassle</label>
+      </div>
+ 
+      <button class="btn-dark" onclick="go(0)">Let's Get Started →</button>
+      <div style="height:14px"></div>
+    </div>
+  </div>
+ 
+  <div class="notes">
+    <div class="note-box">
+      <div class="a-tag red"><span class="dot"></span> A4 — TEST URGENTLY</div>
+      <h3>Assumption Being Tested</h3>
+      <p><strong>"Lack of a coordination platform is the main barrier to food sharing — not social or cultural hesitation."</strong></p>
+    </div>
+    <div class="note-box">
+      <h3>Annotation — What This Screen Does</h3>
+      <p>This is the <strong>most direct test of A4</strong>. Users self-report what has stopped them from sharing before. The 5 checkboxes are strategically designed to distinguish barrier types:</p>
+      <p style="margin-top:8px;"><strong>🔍 "No way to find someone"</strong> → If top pick, <em>validates A4</em> — coordination IS the barrier.</p>
+      <p style="margin-top:6px;"><strong>😬 "Feel awkward" / 🙅 "Cultural norms"</strong> → If top picks, <em>invalidates A4</em> — the barrier is social, not logistical.</p>
+      <p style="margin-top:6px;"><strong>🧼 "Worried about hygiene"</strong> → Flags A3 as a significant co-barrier.</p>
+      <p style="margin-top:6px;"><strong>😩 "Too much effort"</strong> → A friction barrier, partially validates A4.</p>
+      <p style="margin-top:8px;">The <strong>first question</strong> ("Food gone to waste?") validates the <em>problem exists</em> at all. If most say "Not really" — the entire premise needs rethinking.</p>
+      <div class="hand">→ If "No way to find someone" tops the list — A4 is validated and a coordination platform IS the solution. If "Awkward" dominates — we're solving the wrong problem.</div>
+      <div class="callout green">📊 Metrics: Checkbox distribution · "Yes often" vs "Not really" split · Correlation with later engagement</div>
+    </div>
+  </div>
+</div>
+</div>
+ 
+<script>
+const pages = document.querySelectorAll('.page');
+const tabs = document.querySelectorAll('.tabs button');
+function go(i) {
+  pages.forEach(p => p.classList.remove('active'));
+  tabs.forEach(t => t.classList.remove('active'));
+  document.getElementById('p' + i).classList.add('active');
+  tabs[i].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
+ 
